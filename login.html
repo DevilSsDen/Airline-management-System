@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Register - Accessible Form</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        .page-nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .page-nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .page-nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+        }
+
+        .page-nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .page-nav-links a.active {
+            text-decoration: underline;
+            font-weight: 700;
+        }
+
+        body.with-header {
+            padding-top: 80px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 480px;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f0f0f0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+            position: relative;
+        }
+
+        .tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-content {
+            display: none;
+        }
+
+        .form-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.3rem;
+            color: #666;
+            padding: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .toggle-password:hover {
+            color: #667eea;
+        }
+
+        .toggle-password:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .password-requirements {
+            margin-top: 12px;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .password-requirements h4 {
+            margin-bottom: 8px;
+            color: #d35400;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+            color: #333;
+        }
+
+        .requirement::before {
+            content: '○';
+            margin-right: 8px;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .requirement.met::before {
+            content: '✓';
+            color: #27ae60;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-password a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:focus {
+            outline: 3px solid #ffc107;
+            outline-offset: 3px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 30px 0;
+            color: #666;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .divider span {
+            padding: 0 15px;
+            font-weight: 600;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .social-btn:focus {
+            outline: 3px solid #ffc107;
+            outline-offset: 2px;
+        }
+
+        .social-btn.google {
+            color: #ea4335;
+            border-color: #ea4335;
+        }
+
+        .social-btn.google:hover {
+            background: #ea4335;
+            color: white;
+        }
+
+        .social-btn.facebook {
+            color: #1877f2;
+            border-color: #1877f2;
+        }
+
+        .social-btn.facebook:hover {
+            background: #1877f2;
+            color: white;
+        }
+
+        .social-btn.apple {
+            color: #000;
+            border-color: #000;
+        }
+
+        .social-btn.apple:hover {
+            background: #000;
+            color: white;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+            display: none;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3c3;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .form-container {
+                padding: 25px;
+            }
+
+            .social-login {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body class="with-header">
+    <header class="page-header">
+        <nav class="page-nav" role="navigation" aria-label="Main navigation">
+            <div class="page-logo" aria-label="SkyWings Logo">
+                <span class="logo-icon">✈</span>
+                <span class="logo-text">SkyWings</span>
+            </div>
+            <ul class="page-nav-links">
+                <li><a href="dashboard.html" aria-label="Go to Dashboard">Dashboard</a></li>
+                <li><a href="booking.html" aria-label="Book Flights">Book Flights</a></li>
+                <li><a href="check-in.html" aria-label="Check-In">Check-In</a></li>
+                <li><a href="my-trips.html" aria-label="My Trips">My Trips</a></li>
+                <li><a href="customer-support.html" aria-label="Customer Support">Support</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="accessibility-toolbar" role="toolbar" aria-label="Accessibility tools">
+        <button id="voiceAssist" class="accessibility-btn" aria-label="Voice assistance">
+            🎤
+        </button>
+        <button id="contrastToggle" class="accessibility-btn" aria-label="Toggle high contrast">
+            ◐
+        </button>
+        <button id="decreaseFont" class="accessibility-btn" aria-label="Decrease font size">
+            A-
+        </button>
+        <button id="resetFont" class="accessibility-btn" aria-label="Reset font size">
+            A
+        </button>
+        <button id="increaseFont" class="accessibility-btn" aria-label="Increase font size">
+            A+
+        </button>
+    </div>
+
+    <main class="login-container" role="main">
+        <header class="header">
+            <h1>Welcome!</h1>
+            <p>Please login or create an account</p>
+        </header>
+
+        <div class="tabs" role="tablist">
+            <button class="tab active" role="tab" aria-selected="true" aria-controls="login-panel" id="login-tab">
+                Login
+            </button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="register-panel" id="register-tab">
+                Register
+            </button>
+        </div>
+
+        <div class="form-container">
+            <div id="login-panel" class="form-content active" role="tabpanel" aria-labelledby="login-tab">
+                <div class="error-message" id="login-error" role="alert" aria-live="polite"></div>
+                <div class="success-message" id="login-success" role="alert" aria-live="polite"></div>
+
+                <form id="login-form" aria-label="Login form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="login-email" 
+                            name="email" 
+                            required 
+                            aria-required="true"
+                            aria-describedby="login-email-desc"
+                            autocomplete="email"
+                        >
+                        <span id="login-email-desc" class="sr-only">Enter your email address</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="password" 
+                                id="login-password" 
+                                name="password" 
+                                required 
+                                aria-required="true"
+                                aria-describedby="login-password-desc"
+                                autocomplete="current-password"
+                            >
+                            <button 
+                                type="button" 
+                                class="toggle-password" 
+                                aria-label="Toggle password visibility"
+                                data-target="login-password"
+                            >
+                                👁️
+                            </button>
+                        </div>
+                        <span id="login-password-desc" class="sr-only">Enter your password</span>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input 
+                            type="checkbox" 
+                            id="remember-me" 
+                            name="remember"
+                            aria-describedby="remember-desc"
+                        >
+                        <label for="remember-me">Remember me</label>
+                        <span id="remember-desc" class="sr-only">Keep me logged in on this device</span>
+                    </div>
+
+                    <div class="forgot-password">
+                        <a href="#forgot-password" aria-label="Reset your password">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="submit-btn" aria-label="Login to your account">
+                        Login
+                    </button>
+
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+
+                    <div class="social-login">
+                        <button type="button" class="social-btn google" aria-label="Login with Google">
+                            <span aria-hidden="true">G</span>
+                        </button>
+                        <button type="button" class="social-btn facebook" aria-label="Login with Facebook">
+                            <span aria-hidden="true">f</span>
+                        </button>
+                        <button type="button" class="social-btn apple" aria-label="Login with Apple">
+                            <span aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="register-panel" class="form-content" role="tabpanel" aria-labelledby="register-tab">
+                <div class="error-message" id="register-error" role="alert" aria-live="polite"></div>
+                <div class="success-message" id="register-success" role="alert" aria-live="polite"></div>
+
+                <form id="register-form" aria-label="Registration form">
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <input 
+                            type="text" 
+                            id="register-name" 
+                            name="name" 
+                            required 
+                            aria-required="true"
+                            aria-describedby="register-name-desc"
+                            autocomplete="name"
+                        >
+                        <span id="register-name-desc" class="sr-only">Enter your full name</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-email">Email Address</label>
+                        <input 
+                            type="email" 
+                            id="register-email" 
+                            name="email" 
+                            required 
+                            aria-required="true"
+                            aria-describedby="register-email-desc"
+                            autocomplete="email"
+                        >
+                        <span id="register-email-desc" class="sr-only">Enter your email address</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="password" 
+                                id="register-password" 
+                                name="password" 
+                                required 
+                                aria-required="true"
+                                aria-describedby="password-requirements"
+                                autocomplete="new-password"
+                            >
+                            <button 
+                                type="button" 
+                                class="toggle-password" 
+                                aria-label="Toggle password visibility"
+                                data-target="register-password"
+                            >
+                                👁️
+                            </button>
+                        </div>
+
+                        <div class="password-requirements" id="password-requirements">
+                            <h4>Password Requirements:</h4>
+                            <div class="requirement" id="req-length">At least 8 characters</div>
+                            <div class="requirement" id="req-uppercase">One uppercase letter</div>
+                            <div class="requirement" id="req-lowercase">One lowercase letter</div>
+                            <div class="requirement" id="req-number">One number</div>
+                            <div class="requirement" id="req-special">One special character (!@#$%^&*)</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-confirm-password">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="password" 
+                                id="register-confirm-password" 
+                                name="confirm-password" 
+                                required 
+                                aria-required="true"
+                                aria-describedby="confirm-password-desc"
+                                autocomplete="new-password"
+                            >
+                            <button 
+                                type="button" 
+                                class="toggle-password" 
+                                aria-label="Toggle password visibility"
+                                data-target="register-confirm-password"
+                            >
+                                👁️
+                            </button>
+                        </div>
+                        <span id="confirm-password-desc" class="sr-only">Re-enter your password</span>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input 
+                            type="checkbox" 
+                            id="terms" 
+                            name="terms" 
+                            required
+                            aria-required="true"
+                            aria-describedby="terms-desc"
+                        >
+                        <label for="terms">I agree to the Terms and Conditions</label>
+                        <span id="terms-desc" class="sr-only">You must agree to terms and conditions to register</span>
+                    </div>
+
+                    <button type="submit" class="submit-btn" aria-label="Create your account">
+                        Create Account
+                    </button>
+
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+
+                    <div class="social-login">
+                        <button type="button" class="social-btn google" aria-label="Register with Google">
+                            <span aria-hidden="true">G</span>
+                        </button>
+                        <button type="button" class="social-btn facebook" aria-label="Register with Facebook">
+                            <span aria-hidden="true">f</span>
+                        </button>
+                        <button type="button" class="social-btn apple" aria-label="Register with Apple">
+                            <span aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="accessibility.js"></script>
+    <script>
+        const loginTab = document.getElementById('login-tab');
+        const registerTab = document.getElementById('register-tab');
+        const loginPanel = document.getElementById('login-panel');
+        const registerPanel = document.getElementById('register-panel');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const registerPassword = document.getElementById('register-password');
+
+        function switchTab(showLogin) {
+            if (showLogin) {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginPanel.classList.add('active');
+                registerPanel.classList.remove('active');
+                loginTab.setAttribute('aria-selected', 'true');
+                registerTab.setAttribute('aria-selected', 'false');
+            } else {
+                loginTab.classList.remove('active');
+                registerTab.classList.add('active');
+                loginPanel.classList.remove('active');
+                registerPanel.classList.add('active');
+                loginTab.setAttribute('aria-selected', 'false');
+                registerTab.setAttribute('aria-selected', 'true');
+            }
+        }
+
+        loginTab.addEventListener('click', () => switchTab(true));
+        registerTab.addEventListener('click', () => switchTab(false));
+
+        loginTab.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                registerTab.focus();
+                switchTab(false);
+            }
+        });
+
+        registerTab.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                loginTab.focus();
+                switchTab(true);
+            }
+        });
+
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    this.textContent = '🙈';
+                    this.setAttribute('aria-label', 'Hide password');
+                } else {
+                    input.type = 'password';
+                    this.textContent = '👁️';
+                    this.setAttribute('aria-label', 'Show password');
+                }
+            });
+        });
+
+        const requirements = {
+            length: str => str.length >= 8,
+            uppercase: str => /[A-Z]/.test(str),
+            lowercase: str => /[a-z]/.test(str),
+            number: str => /[0-9]/.test(str),
+            special: str => /[!@#$%^&*(),.?":{}|<>]/.test(str)
+        };
+
+        registerPassword.addEventListener('input', function() {
+            const password = this.value;
+            
+            document.getElementById('req-length').classList.toggle('met', requirements.length(password));
+            document.getElementById('req-uppercase').classList.toggle('met', requirements.uppercase(password));
+            document.getElementById('req-lowercase').classList.toggle('met', requirements.lowercase(password));
+            document.getElementById('req-number').classList.toggle('met', requirements.number(password));
+            document.getElementById('req-special').classList.toggle('met', requirements.special(password));
+        });
+
+        function validatePassword(password) {
+            return Object.values(requirements).every(test => test(password));
+        }
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const errorDiv = document.getElementById('login-error');
+            const successDiv = document.getElementById('login-success');
+            
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            if (!email || !password) {
+                errorDiv.textContent = 'Please fill in all fields.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            successDiv.textContent = 'Login successful! Redirecting...';
+            successDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1500);
+        });
+
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const terms = document.getElementById('terms').checked;
+            const errorDiv = document.getElementById('register-error');
+            const successDiv = document.getElementById('register-success');
+            
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            if (!name || !email || !password || !confirmPassword) {
+                errorDiv.textContent = 'Please fill in all fields.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                errorDiv.textContent = 'Password does not meet all requirements.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (!terms) {
+                errorDiv.textContent = 'You must agree to the Terms and Conditions.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            successDiv.textContent = 'Registration successful! Redirecting...';
+            successDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1500);
+        });
+
+        document.querySelectorAll('.social-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const platform = this.classList.contains('google') ? 'Google' : 
+                               this.classList.contains('facebook') ? 'Facebook' : 'Apple';
+                alert(`${platform} login would be processed here. Redirecting to dashboard...`);
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>
